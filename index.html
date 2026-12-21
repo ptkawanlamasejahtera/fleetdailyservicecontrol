@@ -1254,6 +1254,7 @@ function applyLiveJson(json, sourceLabel){
   } else if(json && Array.isArray(json.dailyService)){
     dailyRows = json.dailyService;
     summary = json.summaryArmada || null;
+    window.__sumInfo = { ver: json.scriptVersion || null, dbg: json.summaryDebug || null };
     syncedAt = json._syncedAt || null;
     // default ke [] supaya tetap jalan kalau data.json lama (sebelum fitur ini)
     // belum punya key keluhanService sama sekali.
@@ -1887,7 +1888,12 @@ function renderSummaryArmada(){
       block.querySelector('.summary-badge').style.display = 'none';
     });
     animateValue(document.getElementById('kpiAssets'), 0);
-    document.getElementById('kpiAssetsSub').textContent = 'Belum tersambung';
+    const si = window.__sumInfo || {};
+    let why = 'Belum tersambung';
+    if(!si.ver) why = 'Apps Script belum versi terbaru — deploy New version';
+    else if(si.dbg && !si.dbg.sheetFound) why = 'Sheet "Summary Total Armada" tidak ditemukan';
+    else if(si.dbg) why = 'Tabel di sheet ringkasan tidak terbaca';
+    document.getElementById('kpiAssetsSub').textContent = why;
   }
 
   // dukung format baru { rowAxisLabel, columns, rows, grandTotalLabel, totals }
